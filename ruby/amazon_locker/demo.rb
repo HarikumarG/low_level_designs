@@ -24,3 +24,22 @@
 # - Multiple locker stations
 # - Payment or pricing
 
+require_relative './compartment'
+require_relative './locker'
+
+c1 = Compartment.new(:small)
+c2 = Compartment.new(:medium)
+c3 = Compartment.new(:large)
+
+l = Locker.new([c1, c2, c3])
+# l.deposit_package(:extra_large) # error
+
+token = l.deposit_package(:small)
+puts token
+# l.deposit_package(:small) # error
+
+l.pickup_package(token)
+token = l.deposit_package(:small)
+puts token
+
+
