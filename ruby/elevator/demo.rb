@@ -69,4 +69,30 @@ end
 
 puts "\nSimulation complete in #{tick} ticks."
 
+puts "\n=== Multi-Threaded Concurrency Test ==="
+mt_system = System.new
+threads = []
+
+# Multiple threads submitting hall calls concurrently
+[[2, Directions::UP], [8, Directions::DOWN], [4, Directions::UP], [6, Directions::DOWN], [1, Directions::UP]].each do |floor, dir|
+  threads << Thread.new { mt_system.request_elevator(floor, dir) }
+end
+
+# Concurrent destination selections and simulation steps
+threads << Thread.new { mt_system.select_destination(1, 9) }
+threads << Thread.new { mt_system.select_destination(2, 3) }
+threads << Thread.new { 5.times { mt_system.step } }
+
+threads.each(&:join)
+
+mt_ticks = 5
+until mt_system.all_idle?
+  mt_ticks += 1
+  mt_system.step
+end
+
+puts "Multi-threaded run completed cleanly in #{mt_ticks} ticks:"
+puts mt_system.status
+
+
 
